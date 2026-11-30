@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Tokens da marca Pilari (Tailwind v4)
+   Uso: bg-verde-800, text-dourado-700, border-linha, font-titulo...
+   Acessibilidade: dourado só como texto sobre verde. Sobre fundo claro,
+   títulos em verde-800 e destaques em dourado-700.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-verde-950: #07241a;
+  --color-verde-900: #0b2e22;
+  --color-verde-800: #0f3b2c;
+  --color-verde-700: #154a37;
+  --color-verde-600: #1e5c44;
+
+  --color-dourado-300: #f3d58a;
+  --color-dourado-400: #ebc35f;
+  --color-dourado-500: #e2b04a;
+  --color-dourado-600: #c08f2e;
+  --color-dourado-700: #8f6a1f;
+
+  --color-oliva-700: #5a5132;
+  --color-oliva-500: #8a7a45;
+
+  --color-branco: #ffffff;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-areia-50: #f7f6f2;
+  --color-areia-100: #efede6;
+  --color-linha: #e2dfd5;
+  --color-texto: #17211d;
+  --color-texto-suave: #55615b;
+}
+
+/* Fontes vindas do next/font (variáveis definidas no layout). */
+@theme inline {
+  --font-titulo: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-texto: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  /* Altura do header fixo: 80px no mobile, 100px a partir de md */
+  :root {
+    --altura-header: 80px;
+  }
+  @media (min-width: 48rem) {
+    :root {
+      --altura-header: 100px;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--altura-header);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-branco text-texto font-texto antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-titulo font-medium text-balance;
+  }
+
+  ::selection {
+    @apply bg-dourado-300 text-verde-900;
+  }
+
+  /* Foco visível em todos os elementos interativos */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid var(--color-dourado-500);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Fundos da marca. Combine com <Grain /> e <MarcaDagua /> dentro de uma
+   seção `relative overflow-hidden`.
+   ------------------------------------------------------------------ */
+@utility fundo-pilari {
+  background:
+    radial-gradient(
+      ellipse at 85% 95%,
+      rgba(150, 160, 40, 0.35),
+      transparent 55%
+    ),
+    radial-gradient(ellipse at 10% 0%, rgba(30, 92, 68, 0.6), transparent 60%),
+    #0f3b2c;
+}
+
+@utility fundo-oliva {
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(235, 195, 95, 0.55),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      rgba(235, 195, 95, 0.4),
+      transparent 40%
+    ),
+    linear-gradient(135deg, #5a5132, #6e6238 60%, #5a5132);
+}
+
+/* Carrosséis com scroll-snap: esconde a barra de rolagem */
+@utility sem-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Link com sublinhado animado (some para a direita e volta pela esquerda) */
+@utility link-sublinhado {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px
+    no-repeat;
+  &:hover {
+    animation: sublinhado 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes sublinhado {
+  0% {
+    background-position: 100% 100%;
+    background-size: 100% 1px;
+  }
+  45% {
+    background-position: 100% 100%;
+    background-size: 0% 1px;
+  }
+  46% {
+    background-position: 0 100%;
+    background-size: 0% 1px;
+  }
+  100% {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Entrada da hero (CSS puro: roda na primeira pintura, sem JS).
+   O H1 anima só transform para não atrasar o LCP.
+   ------------------------------------------------------------------ */
+@utility hero-linha {
+  animation: hero-sobe 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility hero-entra {
+  animation: hero-aparece 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility hero-foto {
+  animation: hero-escala 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@keyframes hero-sobe {
+  from {
+    transform: translateY(0.35em);
+  }
+}
+/* Só transform (sem opacity): o texto fica sempre legível, inclusive para
+   auditorias de contraste que rodam durante a animação. */
+@keyframes hero-aparece {
+  from {
+    transform: translateY(18px);
+  }
+}
+@keyframes hero-escala {
+  from {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
